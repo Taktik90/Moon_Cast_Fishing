@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Moon Cast Fishing V3.7</title>
+<style>
+body{margin:0;background:radial-gradient(circle at top,#142747,#050814);color:#eaf6ff;font-family:Arial,Helvetica,sans-serif;display:grid;place-items:center;min-height:100vh}
+.card{width:min(520px,94vw);background:linear-gradient(180deg,#223149,#172238);border:1px solid #4f6f94;border-radius:24px;padding:24px;box-shadow:0 20px 60px #000}
+button,a{display:block;width:100%;box-sizing:border-box;text-align:center;margin:12px 0;padding:14px;border-radius:14px;border:0;background:linear-gradient(180deg,#21c6ff,#138bc4);color:white;font-weight:bold;text-decoration:none;cursor:pointer}
+.secondary{background:linear-gradient(180deg,#46566f,#2e3c52)}
+pre{white-space:pre-wrap;background:#07111f;border:1px solid #334864;border-radius:14px;padding:14px;color:#b8d7ee}
+small{color:#a8bad0}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🌙 Moon Cast Fishing Launcher</h1>
+<p>Current local version: <b id="localVersion">3.7</b></p>
+<a href="START_GAME.html">▶ Play Game</a>
+<button onclick="checkUpdates()">Check for Updates</button>
+<a class="secondary" href="README.txt">Read Notes</a>
+<pre id="status">Ready.\n- Added Realistic Mode\n- Improved UI navigation\n- Improved fish thumbnails\n- Added Save Manager export/import\n- Added clipboard backup\n- Added reset current/all saves</pre>
+<pre>Patch Notes - V3.7\n- Renamed build/version labels\n- Added profile/stat improvements\n- Added level-up rewards popup\n- Improved fish thumbnail naming/icons\n- Improved tank perk descriptions\n- Keeps V3.7/V3.7 style save compatibility</pre>
+<small>
+Real auto-updates require you to host an update file online. This launcher can check a hosted manifest, but an offline ZIP cannot update itself from nowhere. Cruel, but physics remains undefeated.
+</small>
+</div>
+<script>
+const LOCAL_VERSION="3.7";
+
+// Put your hosted manifest URL here later, for example:
+// const UPDATE_MANIFEST_URL="https://your-site.com/moon-cast/manifest.json";
+const UPDATE_MANIFEST_URL="";
+
+async function checkUpdates(){
+ const status=document.getElementById("status");
+ if(!UPDATE_MANIFEST_URL){
+   status.textContent =
+`No update server configured.
+
+To make this launcher update-ready:
+1. Host your game ZIP online.
+2. Host a manifest.json file online.
+3. Put the manifest URL inside LAUNCHER.html.
+
+Example manifest:
+{
+  "version": "3.4",
+  "zip": "https://your-site.com/moon_cast_fishing_v3_4.zip",
+  "notes": "New fish, balance fixes"
+}`;
+   return;
+ }
+ try{
+   status.textContent="Checking...";
+   const res=await fetch(UPDATE_MANIFEST_URL,{cache:"no-store"});
+   const data=await res.json();
+   if(data.version && data.version!==LOCAL_VERSION){
+     status.innerHTML=`Update found: v${data.version}\n\n${data.notes||""}\n\nDownload:\n${data.zip}`;
+   }else{
+     status.textContent="You are up to date.";
+   }
+ }catch(e){
+   status.textContent="Could not check updates: "+e.message;
+ }
+}
+</script>
+</body>
+</html>

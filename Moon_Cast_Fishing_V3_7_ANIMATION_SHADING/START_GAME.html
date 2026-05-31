@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Moon Cast Fishing V3.7</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div id="tooltip"></div>
+
+
+<div id="levelPopup" class="modal hidden">
+  <div class="modal-card">
+    <h2 id="levelPopupTitle">Level Up!</h2>
+    <p id="levelPopupText"></p>
+    <button id="levelPopupClose">Claim</button>
+  </div>
+</div>
+
+<div id="questPopup" class="modal hidden">
+  <div class="modal-card">
+    <h2>Quest Complete!</h2>
+    <p id="questPopupText"></p>
+    <button id="questPopupClose">Claim</button>
+  </div>
+</div>
+</div>
+
+
+<div id="ticketPopup" class="modal hidden">
+  <div class="modal-card ticket-card">
+    <h2>🎫 Boss Ticket Earned!</h2>
+    <p id="ticketPopupText"></p>
+    <button id="ticketPopupClose">Nice</button>
+  </div>
+</div>
+
+<div id="app">
+  <section id="menu" class="screen active">
+    <div class="card hero">
+      <div class="logo">🌙</div>
+      <h1>Moon Cast Fishing V3.7 Stable</h1>
+      <p><b>Build: V3.7</b></p><p>Cleaner UIX rework. Stats moved to Profile. Fishing screen is now focused on playing, not reading a tax receipt.</p>
+    </div>
+
+    <div class="card">
+      <h2>🎮 Character Slots</h2>
+      <div id="slotList"></div>
+      <input id="playerName" maxlength="18" placeholder="Character name"/>
+      <button id="playSlotBtn">▶ Play Selected Slot</button>
+      <button id="createSlotBtn">Create / Rename Selected Slot</button>
+      <button id="deleteSlotBtn" class="danger">Delete Selected Slot</button>
+      <button id="manualImportBtn" class="secondary">Import Old Saves</button>
+    </div>
+
+    <div class="card">
+      <h2>⚙️ Settings</h2>
+      <label class="setting"><span>Sound effects</span><input type="checkbox" id="soundToggle" checked></label>
+      <label class="setting"><span>Fishing music</span><input type="checkbox" id="musicToggle" checked></label>
+      <label class="setting"><span>Reduced motion</span><input type="checkbox" id="motionToggle"></label>
+      <label class="setting"><span>Use reaction bar</span><input type="checkbox" id="barToggle" checked></label>
+      <label class="setting"><span>Realistic Mode</span><input type="checkbox" id="realisticToggle"></label>
+      <p><small>Realistic Mode: all rods use durability, fish can break your line, +20% XP and +20% value.</small></p>
+      <button id="settingsSaveBtn" class="secondary">Save Settings</button>
+      <div id="saveManagerPanel" class="panel save-manager">
+        <h2>💾 Save Manager</h2>
+        <p><small>Use this before updates so testers keep progress.</small></p>
+        <button id="exportSaveBtn">Export All Saves</button>
+        <button id="importSaveBtn" class="secondary">Import Save File</button>
+        <button id="copySaveBtn" class="secondary">Backup to Clipboard</button>
+        <button id="resetCurrentSlotBtn" class="danger">Reset Current Slot</button>
+        <button id="resetAllSavesBtn" class="danger">Reset All Saves</button>
+        <input type="file" id="importSaveFile" accept=".json,application/json" style="display:none"/>
+        <p><small id="saveVersionInfo">Save Schema: 1</small></p>
+      </div>
+<p><small>Current Build: V3.7</small></p>
+      <p><small>Launcher included: open <b>LAUNCHER.html</b> to check version info. Real auto-updates need hosting.</small></p>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <header>
+      
+      <div class="badge">LVL <b id="level">1</b></div>
+      <div class="xpbox">
+        <div><span>EXP</span><span id="xpText">0 / 100</span></div>
+        <div class="bar"><div id="xpBar"></div></div>
+      </div>
+      <div class="money">💰 <span id="coins">0</span> <span class="currency-sep">•</span> 💎 <span id="headerDiamonds">0</span></div>
+    </header>
+
+    <main id="lake" class="lake">
+      <div class="aurora"></div>
+      <div class="skybits"></div>
+      <div class="zone-prop"></div>
+      <div id="weatherBadge" data-tip="Weather effects"></div>
+      <div id="zoneTitle"></div>
+      <div id="eventText">Tap CAST to fish</div>
+      <div id="catchAnim">🎣</div>
+
+      <div id="reelGame" class="reel hidden">
+        <div class="reel-title">CLICK CAST/REEL WHEN THE MARKER HITS RED</div>
+        <div class="reel-track">
+          <div id="redZone"></div>
+          <div id="marker"></div>
+        </div>
+      </div>
+
+      <div class="waves"></div>
+      <div class="water"></div>
+    </main>
+<div style="display:none"><button id="menuBtn"></button></div>
+    <div id="hiddenZoneCompat" style="display:none"><div id="zoneList"></div></div>
+    <div id="hiddenHudData" style="display:none">
+      <span id="zoneName"></span>
+      <span id="baitName"></span>
+      <span id="baitStock"></span>
+      <span id="diamonds"></span>
+      <span id="rodName"></span>
+      <span id="rodDurability"></span>
+      <span id="playerLabel"></span>
+      <span id="tankLevel"></span>
+      <span id="prestige"></span>
+      <span id="bagCount"></span>
+    </div>
+
+    <section class="playdock clean-playdock">
+      <button id="castBtn" class="cast-main">≋ CAST LINE</button>
+      <div class="toggle-row">
+        <button id="autoBtn" class="secondary">Auto: Lv 15</button>
+        <div id="combo" class="combo-pill">Combo x1</div>
+      </div>
+    </section>
+
+    <section class="panel skills">
+      <h2>✨ Skills <span id="points">0 pts</span></h2>
+      <div class="grid">
+        <button data-skill="time" data-tip="TIME: Reduces wait time and helps reel control.">⏱ Time <small id="timeLv"></small></button>
+        <button data-skill="luck" data-tip="LUCK: Improves rare fish odds and auto-reel odds.">🎲 Luck <small id="luckLv"></small></button>
+        <button data-skill="value" data-tip="VALUE: Raises fish sell price.">💎 Value <small id="valueLv"></small></button>
+        <button data-skill="xp" data-tip="XP: Increases experience from catches.">📘 XP <small id="xpLv"></small></button>
+        <button data-skill="combo" data-tip="COMBO: Increases combo growth and max combo bonus.">🔥 Combo <small id="comboLv"></small></button>
+      </div>
+      <button id="respecBtn" class="secondary respec">🔄 Respec Skills</button>
+    </section>
+
+    <nav class="main-nav compact-nav">
+      <button data-tab="game" class="active">🎣<span>Fish</span></button>
+      <button data-tab="profile">👤<span>Profile</span></button>
+      <button data-tab="shop">🏬<span>Shop</span></button>
+      <button data-tab="quests">🏆<span>Progress</span></button>
+      <button data-tab="boss">🐉<span>Boss</span></button>
+      <button data-tab="lodge">🏠<span>Lodge</span></button>
+      <button data-tab="menu">☰<span>Menu</span></button>
+    </nav>
+  </section>
+
+  
+  <section id="profile" class="screen sub">
+    <button class="back topback">← Back</button>
+    <h1>👤 Profile</h1>
+    <div id="profileHubTabs" class="profile-hub-tabs">
+      <button data-profile-tab="stats" class="active">Stats</button>
+      <button data-profile-tab="inventory">Inventory</button>
+      <button data-profile-tab="collection">Collection</button>
+    </div>
+    <div id="profileStatsPanel"></div>
+    <div id="profileInventoryPanel" class="hidden"></div>
+    <div id="profileCollectionPanel" class="hidden"></div>
+    <div id="profilePanel"></div>
+  </section>
+
+  <section id="shop" class="screen sub">
+    <button class="back topback">← Back</button>
+    <h1>🏬 Shop</h1>
+    <div class="shop-tabs">
+      <button data-shop-tab="rods" class="active">🎣 Rods</button>
+      <button data-shop-tab="baits">🪱 Baits</button>
+      <button data-shop-tab="travel">🗺️ Zones</button>
+      <button data-shop-tab="upgrades">💎 Upgrades</button>
+    </div>
+    <div id="shopHint" class="panel shop-hint"></div>
+    <div id="shopList"></div>
+    <div id="shopZoneList"></div>
+    <div id="rodUpgradePanel" class="panel"></div>
+  </section>
+
+  <section id="bag" class="screen sub hidden-compat">
+    <button class="back topback">← Back</button>
+    <h1>🎒 Bag</h1>
+    <div class="panel"><button id="sellAllBtn">Sell All Unlocked Fish</button></div>
+    <div id="bagList"></div>
+  </section>
+
+  <section id="quests" class="screen sub">
+    <button class="back topback">← Back</button>
+    <h1>🏆 Progress</h1>
+    <div id="prestigeTopPanel" class="panel prestige-top-panel"></div>
+    <h2>📜 Quests & Bosses</h2>
+    <div id="questList"></div>
+    <h2>🏆 Achievements</h2>
+    <div id="achievementList"></div>
+  </section>
+
+  <section id="collection" class="screen sub hidden-compat">
+    <button class="back topback">← Back</button>
+    <h1>✦ Fish Book & Records</h1>
+    <div id="recordPanel" class="panel"></div>
+    <div id="bookList"></div>
+  </section>
+
+
+  <section id="boss" class="screen sub">
+    <button class="back topback">← Back</button>
+    <h1>🐉 Boss</h1>
+    <div id="bossTicketPanel" class="panel"></div>
+    <div id="bossList"></div>
+    <h2>🏆 Boss Collection</h2>
+    <div id="bossCollection"></div>
+  </section>
+
+  <section id="lodge" class="screen sub">
+    <button class="back topback">← Back</button>
+    <h1>🏠 Fishing Lodge</h1>
+    <div id="lodgeAquariumPanel" class="panel">
+      <h2>🐠 Aquarium</h2>
+      
+    <div class="panel"><p id="tankInfo"></p><button id="upgradeTankBtn">Upgrade Tank</button></div>
+    <div id="tankList"></div>
+    <h2>Available Fish</h2>
+    <div id="tankAvailable"></div>
+  
+    </div>
+
+    <div id="lodgePanel" class="panel"></div>
+    <div id="eventPanel" class="panel"></div>
+    <h2>🎣 Rod Specializations</h2>
+    <div id="specializationList"></div>
+    <h2>🧬 Mutation Hatchery</h2>
+    <div id="breedingPanel"></div>
+  </section>
+
+<section id="tank" class="screen sub hidden-compat"></section>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
